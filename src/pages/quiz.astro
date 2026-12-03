@@ -98,7 +98,7 @@ const quizData = await getQuiz();
       scoreBox.hidden = false;
       scoreList.innerHTML = scores.map((s) =>
         `<span class="score-chip ${s.passed ? 'passed' : ''}">${esc(s.art)} ${esc(s.rate)}%`
-        + `${s.passed ? ' 🎓' : ''}</span>`).join('');
+        + `${s.passed ? ' 合格' : ''}</span>`).join('');
     } catch (e) {}
   }
 
@@ -187,7 +187,7 @@ const quizData = await getQuiz();
 
   function renderResult(r) {
     const byId = {}; (r.results || []).forEach((x) => (byId[x.id] = x));
-    const rank = r.passed ? '🎓 今週の合格！' : '';
+    const rank = r.passed ? '今週の合格' : '';
     const review = shown.map((q, i) => {
       const res = byId[q.id]; if (!res) return '';
       const ansText = q.choices[Number(res.answer) - 1] || res.answer;

@@ -37,7 +37,7 @@ const past = themes.filter((t) => t !== current);
             <div class="theme-badge">今週のお題</div>
             <h2 class="theme-title">{current.title}</h2>
             {current.date && <p class="theme-date">{fmt(current.date)}</p>}
-            {current.birth && <p class="theme-birth">🎂 生年月日：{current.birth}</p>}
+            {current.birth && <p class="theme-birth">生年月日：{current.birth}</p>}
             {current.image && (
               <img class="theme-img" src={current.image} alt="お題の画像" loading="lazy" />
             )}
@@ -71,7 +71,7 @@ const past = themes.filter((t) => t !== current);
 
       <!-- 無料鑑定モニター募集 -->
       <div class="monitor-cta">
-        <p class="monitor-title">🔮 無料鑑定モニター募集</p>
+        <p class="monitor-title">無料鑑定モニター募集</p>
         <p class="monitor-desc">
           複数の占い師があなたを無料で鑑定します（抽選）。結果はYouTube・SNSで発表予定。
         </p>
@@ -90,7 +90,7 @@ const past = themes.filter((t) => t !== current);
                   {t.date && <span class="past-date">{fmt(t.date)}</span>}
                 </summary>
                 <div class="past-body">
-                  {t.birth && <p class="theme-birth">🎂 生年月日：{t.birth}</p>}
+                  {t.birth && <p class="theme-birth">生年月日：{t.birth}</p>}
                   {t.image && <img class="theme-img" src={t.image} alt="お題の画像" loading="lazy" />}
                   {t.desc && <p class="theme-desc">{t.desc}</p>}
                   {t.youtube && (

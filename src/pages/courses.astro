@@ -15,14 +15,14 @@ const publicStaffIds = new Set((await getAuthors()).map((a) => a.id).filter(Bool
 
 // カテゴリのアイコン（フィルタチップ用）
 const CATEGORY_ICON: Record<string, string> = {
-  '養成講座': '🎓',
-  'キャリア・デビュー支援': '🧭',
-  '体験講座（はじめての方へ）': '🌱',
-  '練習会・ロールプレイ': '🃏',
-  '集客・収益化・ビジネス': '💰',
-  'メンタル・セルフケア': '🌿',
-  'セミナー': '🎤',
-  'サービス': '🖌',
+  '養成講座': '✦',
+  'キャリア・デビュー支援': '✦',
+  '体験講座（はじめての方へ）': '✦',
+  '練習会・ロールプレイ': '✦',
+  '集客・収益化・ビジネス': '✦',
+  'メンタル・セルフケア': '✦',
+  'セミナー': '✦',
+  'サービス': '✦',
   'その他': '✦',
 };
 
@@ -51,12 +51,12 @@ const filterGroups = catSet.map((name) => ({ key: name, label: name, icon: CATEG
 
 // 占術フィルター（講座に設定された占術を出現順に）
 const ART_ICON: Record<string, string> = {
-  タロット: '🃏', 手相: '🖐️', 占星術: '🌟', 筆跡: '✍️',
-  カード: '🎴', 数秘: '🔢', ルノルマン: '🎴', オラクル: '🔮',
+  タロット: '✦', 手相: '✦', 占星術: '✦', 筆跡: '✦',
+  カード: '✦', 数秘: '✦', ルノルマン: '✦', オラクル: '✦',
 };
 const artSet: string[] = [];
 for (const c of allCourses) for (const a of c.arts) if (!artSet.includes(a)) artSet.push(a);
-const artFilters = artSet.map((a) => ({ key: a, label: a, icon: ART_ICON[a] ?? '🔮' }));
+const artFilters = artSet.map((a) => ({ key: a, label: a, icon: ART_ICON[a] ?? '✦' }));
 ---
 
 <Layout
@@ -121,18 +121,18 @@ const artFilters = artSet.map((a) => ({ key: a, label: a, icon: ART_ICON[a] ?? '
               data-arts={c.arts.join('|')}
             >
               <div class="course-head">
-                {c.isCert && <span class="badge badge-cert">🎓 養成講座</span>}
+                {c.isCert && <span class="badge badge-cert">養成講座</span>}
                 <p class="course-title">{c.title}</p>
               </div>
               <div class="meta">
                 {c.arts.map((a) => (
-                  <span class="badge badge-art">{ART_ICON[a] ?? '🔮'} {a}</span>
+                  <span class="badge badge-art">{ART_ICON[a] ?? '✦'} {a}</span>
                 ))}
                 {c.instructors.map((teacher) =>
                   publicStaffIds.has(teacher.id) ? (
-                    <a class="badge badge-teacher" href={staffUrl(teacher.id)}>👤 {teacher.name}</a>
+                    <a class="badge badge-teacher" href={staffUrl(teacher.id)}>{teacher.name}</a>
                   ) : (
-                    <span class="badge">👤 {teacher.name}</span>
+                    <span class="badge">{teacher.name}</span>
                   )
                 )}
                 {c.period && <span class="badge">⏱ {c.period}</span>}

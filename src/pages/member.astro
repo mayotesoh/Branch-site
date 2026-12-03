@@ -157,16 +157,16 @@ const artOptions = await getMemberArtOptions();
 
   // ── 参加スタンプ（定例会・セミナー等の参加履歴） ──
   const STAMP_ICON = {
-    '定例会': '🗓️', 'スキルアップ講座': '📚', 'リーディング会': '🔮',
-    'ロープレ': '🃏', 'マルシェ・イベント': '🎪', 'zoom解放日': '💻', 'ライブトーク': '🎙️',
+    '定例会': '✦', 'スキルアップ講座': '✦', 'リーディング会': '✦',
+    'ロープレ': '✦', 'マルシェ・イベント': '✦', 'zoom解放日': '✦', 'ライブトーク': '✦',
   };
   // 出席回数に応じた称号
   function rankFromStamps(n) {
-    if (n >= 30) return '👑 レジェンド';
-    if (n >= 20) return '🌟 マスター';
-    if (n >= 10) return '🔥 皆勤の達人';
-    if (n >= 5) return '✨ 常連メンバー';
-    if (n >= 1) return '🌱 はじめの一歩';
+    if (n >= 30) return 'レジェンド';
+    if (n >= 20) return 'マスター';
+    if (n >= 10) return '皆勤の達人';
+    if (n >= 5) return '常連メンバー';
+    if (n >= 1) return 'はじめの一歩';
     return '';
   }
   function stampBlock(stamps) {
@@ -218,10 +218,10 @@ const artOptions = await getMemberArtOptions();
   function themeBlock() {
     if (!memberTheme) return '';
     return `<details class="block theme-block">`
-      + `<summary class="mev-summary"><span class="mev-summary-t">📝 今週の題材に読み解きを投稿</span>`
+      + `<summary class="mev-summary"><span class="mev-summary-t">今週の題材に読み解きを投稿</span>`
       + `<span class="mev-toggle"><span class="mev-toggle-txt"></span><span class="mev-caret">▾</span></span></summary>`
       + `<p class="theme-q"><strong>お題：</strong>${esc(memberTheme.title)}</p>`
-      + (memberTheme.birth ? `<p class="theme-birth">🎂 生年月日：${esc(memberTheme.birth)}</p>` : '')
+      + (memberTheme.birth ? `<p class="theme-birth">生年月日：${esc(memberTheme.birth)}</p>` : '')
       + (memberTheme.image ? `<img class="theme-img" src="${esc(memberTheme.image)}" alt="お題の画像" loading="lazy" />` : '')
       + (memberTheme.desc ? `<p class="theme-qd">${esc(memberTheme.desc)}</p>` : '')
       + `<label class="theme-lbl">あなたの読み解き</label>`
@@ -275,7 +275,7 @@ const artOptions = await getMemberArtOptions();
     }).join('');
     return `<details class="block mev-block">`
       + `<summary class="mev-summary">`
-      + `<span class="mev-summary-t">📅 イベント予約・出席</span>`
+      + `<span class="mev-summary-t">イベント予約・出席</span>`
       + `<span class="mev-toggle"><span class="mev-toggle-txt"></span><span class="mev-caret">▾</span></span>`
       + `</summary>`
       + `<p class="mev-lead">参加したいイベントを予約できます。当日は運営が発表する合言葉を入力すると出席になります。</p>`
@@ -294,7 +294,7 @@ const artOptions = await getMemberArtOptions();
         <div>
           <p class="dash-hello">ようこそ、<strong>${esc(d.name || '会員')}</strong> さん</p>
           <p class="dash-sub">${esc(d.memberNo || '')} ${d.memberStatus ? '／ ' + esc(d.memberStatus) : ''} ${teller}</p>
-          ${(d.coupon != null && d.coupon > 0) ? `<p class="dash-coupon">🎫 クーポン残高：<strong>${esc(d.coupon)}円</strong></p>` : ''}
+          ${(d.coupon != null && d.coupon > 0) ? `<p class="dash-coupon">クーポン残高：<strong>${esc(d.coupon)}円</strong></p>` : ''}
         </div>
         <button id="logout" class="btn btn-ghost btn-sm">ログアウト</button>
       </div>
@@ -304,7 +304,7 @@ const artOptions = await getMemberArtOptions();
       ${themeBlock()}
 
       <a class="block quiz-cta" href="${quizUrl}">
-        <span>🧠 占いクイズに挑戦</span>
+        <span>占いクイズに挑戦</span>
         <span class="quiz-cta-sub">占術別・毎週チャレンジ／80%で合格 →</span>
       </a>
 
@@ -554,7 +554,7 @@ const artOptions = await getMemberArtOptions();
     text-align: center; justify-content: center;
   }
   .login-help > summary::-webkit-details-marker { display: none; }
-  .login-help > summary::before { content: '❓'; }
+  .login-help > summary::before { content: ''; }
   .login-help > summary::after {
     content: '▾'; font-size: 0.8em; color: var(--color-text-muted);
     transition: transform 0.2s ease;

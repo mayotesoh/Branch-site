@@ -14,13 +14,13 @@ const fmtDate = (d: Date) =>
   `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 
 const EV_TYPE_ICON: Record<string, string> = {
-  定例会: '🗓️',
-  スキルアップ講座: '📚',
-  リーディング会: '🔮',
-  ロープレ: '🃏',
-  'マルシェ・イベント': '🎪',
-  zoom解放日: '💻',
-  ライブトーク: '🎙️',
+  定例会: '✦',
+  スキルアップ講座: '✦',
+  リーディング会: '✦',
+  ロープレ: '✦',
+  'マルシェ・イベント': '✦',
+  zoom解放日: '✦',
+  ライブトーク: '✦',
 };
 // ビルド環境はUTCのため、日本時間（Asia/Tokyo）で組み立てる
 const fmtEvent = (iso: string) => {
@@ -69,25 +69,25 @@ const homeEventData = upcomingEvents.map((e) => ({
 
 const features = [
   {
-    icon: '🔮',
+    icon: '✦',
     img: 'feat-tarot.webp?v=3',
     title: '占術の基礎を学ぶ',
     desc: 'タロット・西洋占星術・東洋占術など、各占術の基礎から体系的に学べる学習コンテンツを用意します。',
   },
   {
-    icon: '🗣️',
+    icon: '✦',
     img: 'feat-reading.webp?v=3',
     title: 'リーディング実践',
     desc: '実際の鑑定を想定したロールプレイや相互練習で、伝える力・聴く力を磨きます。',
   },
   {
-    icon: '🌱',
+    icon: '✦',
     img: 'feat-activity.webp?v=3',
     title: '活動の広げ方',
     desc: '集客・料金設定・SNS発信・対面/オンライン鑑定など、占い師として活動するノウハウを共有します。',
   },
   {
-    icon: '🤝',
+    icon: '✦',
     img: 'feat-community.webp?v=3',
     title: '仲間とのつながり',
     desc: '同じ志を持つ仲間と悩みを相談し合い、互いに高め合えるコミュニティです。',
@@ -240,7 +240,7 @@ const steps = [
           <div class="home-theme">
             <div class="home-theme-badge">今週のお題</div>
             <p class="home-theme-title">{currentTheme.title}</p>
-            {currentTheme.birth && <p class="home-theme-birth">🎂 生年月日：{currentTheme.birth}</p>}
+            {currentTheme.birth && <p class="home-theme-birth">生年月日：{currentTheme.birth}</p>}
             {currentTheme.image && (
               <img class="home-theme-img" src={currentTheme.image} alt="お題の画像" loading="lazy" />
             )}

@@ -31,12 +31,12 @@ const memberUrl = `${base.replace(/\/$/, '')}/member`;
 
     <div class="ev-signup" id="evmSignup" hidden>
       <div class="ev-member">
-        <p class="ev-signup-title">🎫 会員の方</p>
+        <p class="ev-signup-title">会員の方</p>
         <p class="ev-signup-step">会員ページから予約でき、当日は合言葉で出席＝スタンプがたまります。</p>
         <a class="btn btn-primary ev-member-btn" href={memberUrl}>会員ページで予約する →</a>
       </div>
       <p class="ev-signup-or"><span>会員以外の方・イベントに興味がある方はこちら</span></p>
-      <p class="ev-signup-title">📱 LINEでお問い合わせ</p>
+      <p class="ev-signup-title">LINEでお問い合わせ</p>
       <p class="ev-signup-step">
         気になるイベントは、お気軽にLINEでお問い合わせください。<br />
         下のメッセージを「コピー」して送っていただくとスムーズです。
@@ -68,8 +68,8 @@ const memberUrl = `${base.replace(/\/$/, '')}/member`;
   (function () {
     const WD = ['日', '月', '火', '水', '木', '金', '土'];
     const ICON = {
-      '定例会': '🗓️', 'スキルアップ講座': '📚', 'リーディング会': '🔮',
-      'ロープレ': '🃏', 'マルシェ・イベント': '🎪', 'zoom解放日': '💻', 'ライブトーク': '🎙️',
+      '定例会': '✦', 'スキルアップ講座': '✦', 'リーディング会': '✦',
+      'ロープレ': '✦', 'マルシェ・イベント': '✦', 'zoom解放日': '✦', 'ライブトーク': '✦',
     };
     const esc = (s) =>
       String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
