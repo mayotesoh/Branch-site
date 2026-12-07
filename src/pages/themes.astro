@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import LineButton from '../components/LineButton.astro';
 import { getThemes } from '../lib/notion';
-import { SISTER_SITE_URL, SISTER_SITE_NAME } from '../consts';
+import { SISTER_SITE_URL, SISTER_SITE_NAME, SHOW_THEMES } from '../consts';
 
 const base = import.meta.env.BASE_URL;
 const memberUrl = `${base.replace(/\/$/, '')}/member`;
@@ -32,7 +32,12 @@ const past = themes.filter((t) => t !== current);
       </p>
 
       {
-        current ? (
+        !SHOW_THEMES ? (
+          <p class="empty">
+            「今週の題材（一斉リーディング会）」は、ただいま準備中です。<br />
+            再開までもうしばらくお待ちください。
+          </p>
+        ) : current ? (
           <article class="theme-current">
             <div class="theme-badge">今週のお題</div>
             <h2 class="theme-title">{current.title}</h2>
@@ -80,7 +85,7 @@ const past = themes.filter((t) => t !== current);
 
       <!-- 過去のお題アーカイブ -->
       {
-        past.length > 0 && (
+        SHOW_THEMES && past.length > 0 && (
           <div class="archive">
             <h2 class="archive-h">これまでのお題</h2>
             {past.map((t) => (

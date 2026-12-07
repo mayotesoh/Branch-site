@@ -1,46 +1,192 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import LineButton from '../components/LineButton.astro';
 
 const base = import.meta.env.BASE_URL;
 const coursesUrl = `${base.replace(/\/$/, '')}/courses`;
 
-// ───────── 判定するフィールド（結果タイプ） ─────────
-const FIELDS = [
+/*
+  占い師適性診断（2種類）
+  ─────────────────────────────────────────────
+  ① 占術タイプ診断  … あなたに合う「占術」の方向を知る
+  ② 活動スタイル診断 … あなたに合う「売り出し方（活動フィールド）」を知る
+
+  ①の判定ロジックは、Fortune Labo のライブトーク・定例会で複数の講師が
+  繰り返し話している「占術の選び方」の考え方に基づく（占術DBで確度「一致」）：
+    - 欲しい情報から選ぶ：気持ち・その場の状況→卜術／資質・時期→命術／見える説得力→相術
+    - 直感が冴えるタイプは卜術、調子に左右されず安定して読みたいなら命術・相術
+    - 向き不向きより「ときめき（やりたい・扱いたい道具）」で選ぶ
+    - 受け手がイメージしやすい占術（誕生日・体の一部・名前）は説得力が増す
+  占術そのものの一般的な説明は一般に知られた範囲にとどめ、個別の読み（線の意味・
+  数の意味など）には踏み込まない。
+*/
+
+// ───────── ① 占術タイプ診断 ─────────
+const SHUJUTSU_RESULTS = [
+  {
+    key: 'card', sys: '卜術（ぼくじゅつ）', icon: '✦',
+    name: 'カード系（タロット・ルノルマン）',
+    catch: '「今この瞬間」の気持ちと状況を読み解く',
+    what: 'タロット（78枚）やルノルマン（36枚）などのカードを引いて、その時々の相手の気持ちや状況、迷ったときの後押しを読む占術です。生年月日のような決まった情報ではなく、引いたカードの「出方」で読み解きます。',
+    strength: 'Fortune Labo のライブトークでは、相手の気持ちそのものを出したいならカード系が向く、イエス・ノーをはっきり出しやすいのも卜術、と話されています。直感が冴えるタイプと相性のよい占術です。',
+    forWhom: 'ひらめき・直感を活かしたい／相手の心にその瞬間で寄り添いたい方',
+    sell: '電話・チャット・ライブ配信とも相性がよく、短時間の相談を数多くこなす場で活きます。活動スタイル診断で「電話・チャット所属型」「イベント・マルシェ型」が出た方と特に好相性。',
+    courses: ['リーディング講座', 'カードと仲良くなる会（リーディング会）'],
+  },
+  {
+    key: 'western', sys: '命術（めいじゅつ）', icon: '✦',
+    name: '西洋占星術',
+    catch: '生まれた瞬間の星から、資質と時期の流れを読む',
+    what: '生まれた日時・場所から作るホロスコープ（天体の配置）をもとに、持って生まれた資質や、これからの時期の流れを読む命術です。',
+    strength: '時期や流れ、変わらない資質を読むのは命術が得意、と話されています。生年月日をもとにするので、その日の直感の調子に左右されにくく、再現性を出しやすいのも特長です。',
+    forWhom: '筋道立てて体系的に学びたい／星の配置を読み解く所作にときめく方',
+    sell: '生年月日で事前に準備できるので、非対面（電話・チャット）やコンテンツ発信とも相性が良い占術です。',
+    courses: ['体験講座', 'キャリア相談（プランニングセッション）'],
+  },
+  {
+    key: 'eastern', sys: '命術（めいじゅつ）', icon: '✦',
+    name: '四柱推命・算命学',
+    catch: '生年月日の「命式」から本質と運の巡りを読む',
+    what: '生年月日（と時刻）から命式を組み立て、持って生まれた性質や、これからの時期（流年）を読む東洋の命術です。',
+    strength: '変わらない資質やこれからの時期を読むのが得意、と話されています。ライブトークでは、手相（相術）と算命学（命術）で同じ特徴が出ることがある――見る角度が違うだけ、という話も出ています。緻密に積み上げる学びが好きな方に向きます。',
+    forWhom: '東洋の緻密な体系をコツコツ極めたい／再現性を大事にしたい方',
+    sell: '生年月日で事前準備でき、相性・適職・運の時期など、長く寄り添う相談に向きます。',
+    courses: ['体験講座', 'キャリア相談（プランニングセッション）'],
+  },
+  {
+    key: 'numerology', sys: '命術（めいじゅつ）', icon: '✦',
+    name: '数秘術',
+    catch: '生年月日や名前を数に置き換えて読む、はじめやすい命術',
+    what: '生年月日や名前を計算して数に置き換え、その数をもとにその人の性質や流れを読む命術です。',
+    strength: '生年月日をもとにするので直感の調子に左右されにくく、手相など「見える占い」と同じ特徴が出ることもある、と話されています。計算から入れるので、はじめの一歩を踏み出しやすい占術です。',
+    forWhom: '計算で手軽に始めたい／数字や意味づけを読み解くのが好きな方',
+    sell: '誕生日や名前があれば誰でも対象にでき、SNS・コンテンツ発信とも相性が良い占術です。',
+    courses: ['体験講座', 'キャリア相談（プランニングセッション）'],
+  },
+  {
+    key: 'palm', sys: '相術（そうじゅつ）', icon: '✦',
+    name: '手相',
+    catch: '手のひらから、変わらない資質を「見える形」で伝える',
+    what: '手のひらの線や形から、その人の持って生まれた資質や傾向を読む相術です。',
+    strength: 'Fortune Labo の看板となる占術。目に見えるので納得されやすく、直感が冴えない日でも一定の精度を出しやすい、館や対面に来る現実的な相談者・経営者にも説得力がある、と話されています。',
+    forWhom: '目に見える説得力を大事にしたい／対面でじっくり向き合いたい方',
+    sell: '対面・館・イベントで強い占術。手の写真を受け取る形にすれば、オンラインや配信にも広げられます。',
+    courses: ['手相学大全', 'マイリーディング講座'],
+  },
+  {
+    key: 'seimei', sys: '相術（そうじゅつ）', icon: '✦',
+    name: '姓名判断',
+    catch: '名前から、本人がイメージしやすい形で読む',
+    what: '名前の画数や構成をもとに、その人の傾向を読む相術です。',
+    strength: '手相と並んで「目に見える占い」として納得されやすい、自分の名前という身近なものなので意識しやすい、と話されています。起業家・経営者など、本人がイメージしやすい占術を求める場でも説得力があります。',
+    forWhom: '身近なもので説得力を出したい／名前や言葉に関心がある方',
+    sell: '名前があれば誰でも対象にでき、屋号・名刺・ネーミングなど仕事まわりの相談とも相性が良い占術です。',
+    courses: ['体験講座', 'キャリア相談（プランニングセッション）'],
+  },
+];
+
+const SHUJUTSU_QUESTIONS = [
+  {
+    q: '相談者に、いちばん届けたいのはどんな情報ですか？',
+    a: [
+      { t: '今の相手の気持ち・状況、迷ったときの後押し', s: { card: 2 } },
+      { t: '持って生まれた資質・才能（変わらない部分）', s: { palm: 2, eastern: 1, western: 1 } },
+      { t: 'これからの時期・運の流れ', s: { western: 2, eastern: 2 } },
+      { t: '目に見える形で、しっかり納得してもらうこと', s: { palm: 2, seimei: 1, numerology: 1 } },
+    ],
+  },
+  {
+    q: 'あなたの読み方のタイプに近いのは？',
+    a: [
+      { t: '直感・ひらめきが冴えるタイプ', s: { card: 2 } },
+      { t: '筋道を立てて、根拠から説明したいタイプ', s: { western: 2, eastern: 1, numerology: 1 } },
+      { t: 'その日の調子に左右されず、安定して読みたいタイプ', s: { palm: 2, eastern: 1, seimei: 1 } },
+    ],
+  },
+  {
+    q: 'どんな道具・所作に「ときめき」ますか？',
+    a: [
+      { t: '美しい絵柄のカードを広げて読む', s: { card: 2 } },
+      { t: 'ホロスコープや星の配置を読み解く', s: { western: 2 } },
+      { t: '生年月日から命式を組み立てる緻密さ', s: { eastern: 2 } },
+      { t: '手のひら・名前・数など、身近なものから読む', s: { palm: 1, seimei: 1, numerology: 1 } },
+    ],
+  },
+  {
+    q: '鑑定の場は、どこが多くなりそうですか？',
+    a: [
+      { t: '対面・占いの館・イベントで直接会う', s: { palm: 2, seimei: 1, card: 1 } },
+      { t: '電話・チャット・配信など非対面', s: { card: 2, western: 1, eastern: 1 } },
+      { t: '文章・SNS・動画などコンテンツ発信', s: { numerology: 2, western: 1, eastern: 1, seimei: 1 } },
+    ],
+  },
+  {
+    q: '「イエス・ノー」をはっきり出す相談には？',
+    a: [
+      { t: 'パッと白黒つけて、後押ししてあげたい', s: { card: 2 } },
+      { t: '理由や背景まで掘り下げてから伝えたい', s: { eastern: 1, western: 1, palm: 1 } },
+    ],
+  },
+  {
+    q: 'これから多くなりそうな相談者は？',
+    a: [
+      { t: '恋愛・人間関係の「今の気持ち」を知りたい人', s: { card: 2 } },
+      { t: '起業家・経営者・キャリア（持って生まれた才能を知りたい人）', s: { palm: 2, eastern: 1, western: 1, seimei: 1 } },
+      { t: '自分や家族の性質・相性を長く見ていきたい人', s: { eastern: 2, western: 1, numerology: 1 } },
+    ],
+  },
+  {
+    q: '学び方の好みは？',
+    a: [
+      { t: 'まず一つの体系を、コツコツ極めたい', s: { eastern: 2, western: 1, palm: 1 } },
+      { t: '引くたびに違う答えと対話する面白さを味わいたい', s: { card: 2 } },
+      { t: '身近な人ですぐ練習して慣れていきたい', s: { palm: 1, seimei: 1, numerology: 1 } },
+    ],
+  },
+  {
+    q: '占い師として、いちばん大事にしたいのは？',
+    a: [
+      { t: '相手の心に寄り添い、その瞬間を読むこと', s: { card: 2 } },
+      { t: '変わらない本質と、運の流れを示すこと', s: { eastern: 1, western: 1, numerology: 1 } },
+      { t: '目に見える説得力と、安定した再現性', s: { palm: 2, seimei: 1 } },
+    ],
+  },
+];
+
+// ───────── ② 活動スタイル診断（売り出し方） ─────────
+const STYLE_RESULTS = [
   {
     key: 'A', icon: '✦', name: '個人集客・フリーランス型',
     catch: '自分の看板で、直接お客様とつながる',
-    body: 'あなたは「自分のブランドで勝負したい」タイプ。SNSや自分のページで集客し、単価も働き方も自分で決めていくスタイルが合っています。自由度と収入の上限が高い一方、集客と仕組みづくりが鍵になります。',
-    courses: ['SNS講座', 'フリーランスの在り方講座', '予約システム（導線設計）', '適正診断とやり方アドバイス'],
+    body: 'あなたは「自分のブランドで勝負したい」タイプ。SNSや自分のページで集客し、単価も働き方も自分で決めていくスタイルが合っています。自由度と収入の上限が高い一方、集客と仕組みづくりが鍵。Fortune Labo では「どの入口から来た人もまず公式LINEへ」「無料→低単価→中価格→高単価と商品を階段で用意する」といった導線づくりが語られています。',
+    courses: ['SNS講座', 'フリーランスの在り方講座', '予約システム（導線設計）', 'キャリア相談（プランニングセッション）'],
   },
   {
     key: 'B', icon: '✦', name: '占いの館・対面型',
     catch: '対面の場で、その場の鑑定力を発揮する',
-    body: 'あなたは目の前のお客様とじっくり向き合う対面が得意なタイプ。占いの館や対面サロンで、来てくれた人に深く応えるスタイルが合っています。まずは実占の場数と読みの精度を磨くのが近道です。',
-    courses: ['マイリーディング講座', '手相学大全', 'カードと仲良くなる会（リーディング会）', '適正診断とやり方アドバイス'],
+    body: 'あなたは目の前のお客様とじっくり向き合う対面が得意なタイプ。占いの館や対面サロンで、来てくれた人に深く応えるスタイルが合っています。ライブトークでは「館に来る人は現実的に行動できる人が多く、手相のような“見える占い”は納得されやすい」と話されています。まずは実占の場数と読みの精度を磨くのが近道です。',
+    courses: ['マイリーディング講座', '手相学大全', 'カードと仲良くなる会（リーディング会）'],
   },
   {
     key: 'C', icon: '✦', name: '電話・チャット所属型',
     catch: '占いサービスに所属して、安定して数をこなす',
-    body: 'あなたは「集客は任せて鑑定に集中したい」タイプ。電話・チャット占いのサービスに所属し、供給される相談に安定的に応えていくスタイルが合っています。数をこなす対応力と、文字・声での的確な伝え方が武器になります。',
-    courses: ['適正診断とやり方アドバイス', '占い師キャリアの未来図を描くプランニングセッション'],
+    body: 'あなたは「集客は任せて鑑定に集中したい」タイプ。電話・チャット占いのサービスに所属し、供給される相談に安定的に応えていくスタイルが合っています。数をこなす対応力と、文字・声での的確な伝え方が武器に。「電話占いは言葉のプロ」「チャットのテンポは占い師が握る」といった実務の話も蓄積されています。',
+    courses: ['マイリーディング講座', 'キャリア相談（プランニングセッション）'],
   },
   {
     key: 'D', icon: '✦', name: 'イベント・マルシェ型',
     catch: '対面イベントで、短時間・回転で喜ばせる',
-    body: 'あなたは瞬発力とその場の掴みが得意なタイプ。イベントやマルシェに出店し、短時間の鑑定で多くの人を楽しませるスタイルが合っています。回転率を保ちながら満足度を出す「型」と、掴みの技術が効いてきます。',
+    body: 'あなたは瞬発力とその場の掴みが得意なタイプ。イベントやマルシェに出店し、短時間の鑑定で多くの人を楽しませるスタイルが合っています。「マルシェは稼ぐ場でなく、次につなぐ入口」「看板・QR掲示・タイマー・名刺は多めに」など、受け皿を用意してから出るのがコツと語られています。',
     courses: ['イベント・マルシェデビュー実力判定テスト', 'イベント主催'],
   },
   {
     key: 'E', icon: '✦', name: 'SNS・コンテンツ発信型',
     catch: '発信とコンテンツで、影響力を作って収益化する',
-    body: 'あなたは多くの人へ届ける発信が得意なタイプ。SNSや動画・コンテンツでファンを作り、そこから鑑定や講座へつなげるスタイルが合っています。発信を続ける仕組みと、専門性を落とさず短く伝える構成力が鍵です。',
+    body: 'あなたは多くの人へ届ける発信が得意なタイプ。SNSや動画・コンテンツでファンを作り、そこから鑑定や講座へつなげるスタイルが合っています。「インスタは世界観と信頼、スレッズは共感、TikTokライブは占い好きに届きやすい」と役割を分ける話や、発信は数を作って貯めるという話が蓄積されています。',
     courses: ['SNS講座', 'SNS上級講座（投稿内容半自動化）', 'AI活用セミナー'],
   },
 ];
 
-// ───────── 質問（各選択肢が各フィールドに加点） ─────────
-const QUESTIONS = [
+const STYLE_QUESTIONS = [
   {
     q: '鑑定はどの形がいちばん好きですか？',
     a: [
@@ -132,36 +278,69 @@ const QUESTIONS = [
     ],
   },
 ];
+
+// 診断の定義をまとめて JS へ渡す
+const DIAGS = {
+  shujutsu: {
+    id: 'shujutsu',
+    kind: 'shujutsu',
+    title: '占術タイプ診断',
+    questions: SHUJUTSU_QUESTIONS,
+    results: SHUJUTSU_RESULTS,
+  },
+  style: {
+    id: 'style',
+    kind: 'style',
+    title: '活動スタイル診断',
+    questions: STYLE_QUESTIONS,
+    results: STYLE_RESULTS,
+  },
+};
 ---
 
 <Layout
-  title="占い師フィールド適性診断｜Fortune Labo"
-  description="あなたが占い師としていちばん力を発揮できる活動フィールド（個人集客・占いの館・電話/チャット所属・イベント・SNS発信）を10の質問で診断します。"
+  title="占い師適性診断｜Fortune Labo"
+  description="あなたに合う『占術』と『売り出し方』がわかる2つの無料診断。欲しい情報の種類やときめきから向いている占術（タロット・西洋占星術・四柱推命・算命学・数秘術・手相・姓名判断）を、活動スタイル診断で個人集客・占いの館・電話/チャット・イベント・SNS発信のどれが合うかを診断します。"
 >
   <section class="section">
     <div class="container narrow">
-      <h1 class="section-title">占い師フィールド適性診断</h1>
+      <h1 class="section-title">占い師適性診断</h1>
       <p class="section-lead">
-        占い師として活動する“フィールド”は人それぞれ。<br />
-        10の質問で、あなたがいちばん力を発揮できる活動スタイルを診断します。
+        あなたに合う<strong>「占術」</strong>と<strong>「売り出し方」</strong>を、<br />
+        2つの診断で見つけましょう。気になる方からどうぞ（各1〜2分）。
       </p>
 
-      <!-- イントロ -->
-      <div id="intro" class="panel">
-        <p class="intro-text">
-          個人集客／占いの館／電話・チャット所属／イベント・マルシェ／SNS発信──<br />
-          あなたに合うのはどれ？ 直感でどんどん選んでください（約1〜2分）。
-        </p>
-        <button id="start" class="btn btn-primary btn-lg">診断をはじめる</button>
+      <!-- 診断選択ハブ -->
+      <div id="hub" class="hub">
+        <button class="hub-card" type="button" data-diag="shujutsu">
+          <span class="hub-icon">✦</span>
+          <span class="hub-name">① 占術タイプ診断</span>
+          <span class="hub-desc">
+            「どんな情報を届けたいか」「何にときめくか」から、あなたに合う占術の方向（タロットなどのカード系／西洋占星術／四柱推命・算命学／数秘術／手相／姓名判断）を診断します。
+          </span>
+          <span class="hub-cta">この診断をはじめる →</span>
+        </button>
+        <button class="hub-card" type="button" data-diag="style">
+          <span class="hub-icon">✦</span>
+          <span class="hub-name">② 活動スタイル診断</span>
+          <span class="hub-desc">
+            個人集客／占いの館・対面／電話・チャット所属／イベント・マルシェ／SNS発信──あなたがいちばん力を発揮できる「売り出し方」を診断します。
+          </span>
+          <span class="hub-cta">この診断をはじめる →</span>
+        </button>
       </div>
 
       <!-- 質問 -->
       <div id="quiz" hidden>
+        <p id="quiz-title" class="quiz-title"></p>
         <div class="progress"><div id="bar" class="progress-bar"></div></div>
         <p id="q-count" class="q-count"></p>
         <h2 id="q-text" class="q-text"></h2>
         <div id="q-options" class="q-options"></div>
-        <button id="back" class="link-back" hidden>← 前の質問へ</button>
+        <div class="quiz-nav">
+          <button id="back" class="link-back" hidden>← 前の質問へ</button>
+          <button id="quit" class="link-back">診断の選択に戻る</button>
+        </div>
       </div>
 
       <!-- 結果 -->
@@ -170,23 +349,50 @@ const QUESTIONS = [
   </section>
 </Layout>
 
-<script define:vars={{ QUESTIONS, FIELDS, coursesUrl }} is:inline>
-  const intro = document.getElementById('intro');
+<script define:vars={{ DIAGS, coursesUrl }} is:inline>
+  const hub = document.getElementById('hub');
   const quiz = document.getElementById('quiz');
   const result = document.getElementById('result');
   const bar = document.getElementById('bar');
+  const quizTitle = document.getElementById('quiz-title');
   const qCount = document.getElementById('q-count');
   const qText = document.getElementById('q-text');
   const qOptions = document.getElementById('q-options');
   const backBtn = document.getElementById('back');
+  const quitBtn = document.getElementById('quit');
 
+  const esc = (s) =>
+    String(s).replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let diag = null; // 現在の診断
   let idx = 0;
-  const answers = new Array(QUESTIONS.length).fill(null);
+  let answers = [];
+
+  function startDiag(id) {
+    diag = DIAGS[id];
+    idx = 0;
+    answers = new Array(diag.questions.length).fill(null);
+    hub.hidden = true;
+    result.hidden = true;
+    quiz.hidden = false;
+    render();
+    quiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function toHub() {
+    diag = null;
+    quiz.hidden = true;
+    result.hidden = true;
+    hub.hidden = false;
+    hub.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   function render() {
-    const q = QUESTIONS[idx];
-    bar.style.width = `${(idx / QUESTIONS.length) * 100}%`;
-    qCount.textContent = `Q${idx + 1} / ${QUESTIONS.length}`;
+    const q = diag.questions[idx];
+    quizTitle.textContent = diag.title;
+    bar.style.width = `${(idx / diag.questions.length) * 100}%`;
+    qCount.textContent = `Q${idx + 1} / ${diag.questions.length}`;
     qText.textContent = q.q;
     qOptions.innerHTML = '';
     q.a.forEach((opt, i) => {
@@ -195,7 +401,7 @@ const QUESTIONS = [
       b.textContent = opt.t;
       b.addEventListener('click', () => {
         answers[idx] = i;
-        if (idx < QUESTIONS.length - 1) { idx++; render(); }
+        if (idx < diag.questions.length - 1) { idx++; render(); }
         else finish();
       });
       qOptions.appendChild(b);
@@ -204,81 +410,166 @@ const QUESTIONS = [
   }
 
   function finish() {
-    const score = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+    const score = {};
+    diag.results.forEach((r) => (score[r.key] = 0));
     answers.forEach((ai, qi) => {
       if (ai == null) return;
-      const s = QUESTIONS[qi].a[ai].s;
-      Object.keys(s).forEach((k) => (score[k] += s[k]));
+      const s = diag.questions[qi].a[ai].s;
+      Object.keys(s).forEach((k) => (score[k] = (score[k] || 0) + s[k]));
     });
     const ranked = Object.keys(score).sort((a, b) => score[b] - score[a]);
-    const top = FIELDS.find((f) => f.key === ranked[0]);
-    const second = FIELDS.find((f) => f.key === ranked[1]);
+    const top = diag.results.find((r) => r.key === ranked[0]);
+    const second = diag.results.find((r) => r.key === ranked[1]);
 
     bar.style.width = '100%';
     quiz.hidden = true;
     result.hidden = false;
 
-    const courseTags = top.courses
-      .map((c) => `<span class="course-tag">${c}</span>`)
-      .join('');
-    const secondLine =
-      score[ranked[1]] > 0
-        ? `<p class="sub-type">次に近いのは <strong>${second.icon} ${second.name}</strong>。組み合わせるとあなたらしさが際立ちます。</p>`
-        : '';
+    result.innerHTML =
+      diag.kind === 'shujutsu'
+        ? shujutsuResultHtml(top, second, score, ranked)
+        : styleResultHtml(top, second, score, ranked);
 
-    result.innerHTML = `
-      <div class="result-card">
-        <p class="result-eyebrow">あなたに合う活動フィールドは</p>
-        <div class="result-icon">${top.icon}</div>
-        <h2 class="result-name">${top.name}</h2>
-        <p class="result-catch">${top.catch}</p>
-        <p class="result-body">${top.body}</p>
-        ${secondLine}
-        <div class="result-courses">
-          <p class="rc-label">おすすめの次の一歩</p>
-          <div class="course-tags">${courseTags}</div>
-        </div>
-        <div class="result-actions">
-          <a class="btn btn-primary" href="${coursesUrl}">おすすめ講座を見る</a>
-          <button id="retry" class="btn btn-ghost">もう一度診断する</button>
-        </div>
-        <p class="result-note">
-          もっと詳しく知りたい方は、無料の<strong>「占い師キャリアの未来図を描くプランニングセッション」</strong>で、この結果をもとに具体的な進み方を一緒に整理できます。
-        </p>
-      </div>
-    `;
-    document.getElementById('retry').addEventListener('click', () => {
-      idx = 0;
-      answers.fill(null);
-      result.hidden = true;
-      quiz.hidden = false;
-      render();
-    });
+    wireResultButtons();
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  document.getElementById('start').addEventListener('click', () => {
-    intro.hidden = true;
-    quiz.hidden = false;
-    render();
+  function courseTags(courses) {
+    return courses.map((c) => `<span class="course-tag">${esc(c)}</span>`).join('');
+  }
+
+  function shujutsuResultHtml(top, second, score, ranked) {
+    const secondLine =
+      score[ranked[1]] > 0
+        ? `<p class="sub-type">次に相性がよいのは <strong>${esc(second.name)}</strong>（${esc(second.sys)}）。2つを組み合わせると、別の角度から読めて鑑定に厚みが出ます。</p>`
+        : '';
+    return `
+      <div class="result-card">
+        <p class="result-eyebrow">あなたに合いそうな占術は</p>
+        <div class="result-icon">${top.icon}</div>
+        <p class="result-sys">${esc(top.sys)}</p>
+        <h2 class="result-name">${esc(top.name)}</h2>
+        <p class="result-catch">${esc(top.catch)}</p>
+        <div class="result-blocks">
+          <div class="rb"><p class="rb-label">どんな占術？</p><p class="rb-text">${esc(top.what)}</p></div>
+          <div class="rb"><p class="rb-label">Fortune Labo での強み</p><p class="rb-text">${esc(top.strength)}</p></div>
+          <div class="rb"><p class="rb-label">こんな人に向いています</p><p class="rb-text">${esc(top.forWhom)}</p></div>
+          <div class="rb"><p class="rb-label">売り出し方のヒント</p><p class="rb-text">${esc(top.sell)}</p></div>
+        </div>
+        ${secondLine}
+        <div class="result-courses">
+          <p class="rc-label">関連しそうな学び</p>
+          <div class="course-tags">${courseTags(top.courses)}</div>
+        </div>
+        <div class="result-actions">
+          <a class="btn btn-primary" href="${coursesUrl}">講座一覧を見る</a>
+          <button class="btn btn-ghost" data-act="style">売り出し方も診断する →</button>
+        </div>
+        <div class="result-sub-actions">
+          <button class="link-back" data-act="retry">もう一度この診断をする</button>
+          <button class="link-back" data-act="hub">診断の選択に戻る</button>
+        </div>
+        <p class="result-note">
+          ※ 占術は「向き不向き」より続けられる“ときめき”で選ぶのがいちばん、とFortune Laboでは話されています。この結果は入口のひとつ。気になった占術があれば、まずは触れてみてください。<br />
+          もっと詳しく知りたい方は、無料の<strong>キャリア相談（プランニングセッション）</strong>で、この結果をもとに具体的な進み方を一緒に整理できます。
+        </p>
+      </div>
+    `;
+  }
+
+  function styleResultHtml(top, second, score, ranked) {
+    const secondLine =
+      score[ranked[1]] > 0
+        ? `<p class="sub-type">次に近いのは <strong>${top.icon} ${esc(second.name)}</strong>。組み合わせるとあなたらしさが際立ちます。</p>`
+        : '';
+    return `
+      <div class="result-card">
+        <p class="result-eyebrow">あなたに合う活動フィールドは</p>
+        <div class="result-icon">${top.icon}</div>
+        <h2 class="result-name">${esc(top.name)}</h2>
+        <p class="result-catch">${esc(top.catch)}</p>
+        <p class="result-body">${esc(top.body)}</p>
+        ${secondLine}
+        <div class="result-courses">
+          <p class="rc-label">おすすめの次の一歩</p>
+          <div class="course-tags">${courseTags(top.courses)}</div>
+        </div>
+        <div class="result-actions">
+          <a class="btn btn-primary" href="${coursesUrl}">おすすめ講座を見る</a>
+          <button class="btn btn-ghost" data-act="shujutsu">合う占術も診断する →</button>
+        </div>
+        <div class="result-sub-actions">
+          <button class="link-back" data-act="retry">もう一度この診断をする</button>
+          <button class="link-back" data-act="hub">診断の選択に戻る</button>
+        </div>
+        <p class="result-note">
+          もっと詳しく知りたい方は、無料の<strong>キャリア相談（プランニングセッション）</strong>で、この結果をもとに具体的な進み方を一緒に整理できます。
+        </p>
+      </div>
+    `;
+  }
+
+  function wireResultButtons() {
+    result.querySelectorAll('[data-act]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const act = el.getAttribute('data-act');
+        if (act === 'retry') startDiag(diag.id);
+        else if (act === 'hub') toHub();
+        else if (act === 'shujutsu') startDiag('shujutsu');
+        else if (act === 'style') startDiag('style');
+      });
+    });
+  }
+
+  hub.querySelectorAll('[data-diag]').forEach((el) => {
+    el.addEventListener('click', () => startDiag(el.getAttribute('data-diag')));
   });
   backBtn.addEventListener('click', () => {
     if (idx > 0) { idx--; render(); }
   });
+  quitBtn.addEventListener('click', toHub);
 </script>
 
 <style>
-  .narrow { max-width: 720px; }
-  .panel {
+  .narrow { max-width: 760px; }
+
+  /* 診断選択ハブ */
+  .hub {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin-top: 0.5rem;
+  }
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
+    border-top: 5px solid var(--color-primary);
     border-radius: var(--radius);
-    padding: 2rem 1.5rem;
-    text-align: center;
+    padding: 1.6rem 1.5rem;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease;
   }
-  .intro-text { color: var(--color-text-muted); line-height: 1.9; margin-bottom: 1.5rem; }
-  .btn-lg { font-size: 1.05rem; padding: 0.9rem 2.2rem; }
+  .hub-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-primary);
+    box-shadow: 0 12px 28px rgba(26, 36, 64, 0.14);
+  }
+  .hub-icon { font-size: 1.8rem; line-height: 1; color: var(--color-accent); }
+  .hub-name { font-size: 1.2rem; font-weight: 800; color: var(--color-primary-soft); }
+  .hub-desc { color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.8; }
+  .hub-cta { margin-top: 0.3rem; font-weight: 700; color: var(--color-primary-soft); font-size: 0.9rem; }
 
+  .quiz-title {
+    font-weight: 800; color: var(--color-primary-soft);
+    font-size: 0.95rem; margin-bottom: 0.6rem;
+  }
   .progress {
     height: 8px; background: var(--color-bg-soft);
     border-radius: 999px; overflow: hidden; margin-bottom: 1rem;
@@ -291,15 +582,16 @@ const QUESTIONS = [
   .q-count { color: var(--color-primary-soft); font-weight: 700; font-size: 0.9rem; }
   .q-text { font-size: 1.3rem; margin: 0.4rem 0 1.3rem; line-height: 1.6; }
   .q-options { display: grid; gap: 0.7rem; }
+  .quiz-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; }
   .link-back {
-    margin-top: 1.2rem; background: none; border: none;
+    background: none; border: none;
     color: var(--color-text-muted); cursor: pointer; font-size: 0.9rem;
+    padding: 0;
   }
   .link-back:hover { color: var(--color-primary); }
-
 </style>
 
-<!-- 選択肢・結果はJSのinnerHTML/createElementで生成されるため #q-options / #result 配下をグローバルCSSに -->
+<!-- 選択肢・結果はJSで生成されるため #q-options / #result 配下をグローバルCSSに -->
 <style is:global>
   #q-options .opt {
     text-align: left; width: 100%;
@@ -322,11 +614,26 @@ const QUESTIONS = [
     padding: 2.2rem 1.6rem; text-align: center;
   }
   #result .result-eyebrow { color: var(--color-text-muted); font-size: 0.9rem; }
-  #result .result-icon { font-size: 3.4rem; line-height: 1; margin: 0.5rem 0; }
+  #result .result-icon { font-size: 3.4rem; line-height: 1; margin: 0.4rem 0 0.2rem; }
+  #result .result-sys {
+    display: inline-block; font-size: 0.8rem; font-weight: 700;
+    color: var(--color-primary-soft); background: var(--color-bg-soft);
+    border: 1px solid var(--color-border); border-radius: 999px;
+    padding: 0.15rem 0.8rem; margin-bottom: 0.4rem;
+  }
   #result .result-name { font-size: 1.6rem; color: var(--color-primary-soft); }
   #result .result-catch { font-weight: 700; margin: 0.5rem 0 1rem; }
   #result .result-body { color: var(--color-text-muted); line-height: 1.9; text-align: left; }
-  #result .sub-type { margin-top: 1rem; color: var(--color-text-muted); font-size: 0.92rem; }
+
+  #result .result-blocks { display: grid; gap: 1rem; margin: 1.2rem 0 0.4rem; text-align: left; }
+  #result .rb {
+    background: var(--color-bg-soft); border: 1px solid var(--color-border);
+    border-radius: 12px; padding: 0.9rem 1.1rem;
+  }
+  #result .rb-label { font-weight: 800; font-size: 0.85rem; color: var(--color-primary-soft); margin-bottom: 0.35rem; }
+  #result .rb-text { color: var(--color-text); font-size: 0.93rem; line-height: 1.85; }
+
+  #result .sub-type { margin-top: 1rem; color: var(--color-text-muted); font-size: 0.92rem; text-align: left; }
   #result .result-courses { margin: 1.6rem 0; }
   #result .rc-label { font-weight: 700; margin-bottom: 0.6rem; }
   #result .course-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
@@ -337,6 +644,9 @@ const QUESTIONS = [
   }
   #result .result-actions {
     display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 0.5rem;
+  }
+  #result .result-sub-actions {
+    display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem;
   }
   #result .result-note {
     margin-top: 1.6rem; padding-top: 1.2rem;

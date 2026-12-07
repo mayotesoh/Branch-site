@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import LineButton from '../components/LineButton.astro';
 import EventModal from '../components/EventModal.astro';
-import { INSTAGRAM_URL } from '../consts';
+import { INSTAGRAM_URL, SHOW_THEMES } from '../consts';
 import { getInstaPosts, getPosts, getEvents, getThemes, getAuthors } from '../lib/notion';
 
 const base = import.meta.env.BASE_URL;
@@ -230,9 +230,9 @@ const steps = [
     )
   }
 
-  <!-- 今週の題材 -->
+  <!-- 今週の題材（運営体制が整うまで一旦非表示：consts.ts の SHOW_THEMES） -->
   {
-    currentTheme && (
+    SHOW_THEMES && currentTheme && (
       <section class="section">
         <div class="container">
           <h2 class="section-title">今週の題材</h2>
