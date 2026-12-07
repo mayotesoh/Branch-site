@@ -152,31 +152,36 @@ const steps = [
     </div>
   </section>
 
-  <!-- 講師紹介（横スクロール） -->
+  <!-- Latest Blog -->
   {
-    homeInstructors.length > 0 && (
+    latestPosts.length > 0 && (
       <section class="section section-alt">
         <div class="container">
-          <h2 class="section-title">講師紹介</h2>
-          <p class="section-lead">あなたの学びを支える、Fortune Labo の講師陣</p>
-          <div class="instr-scroll" role="list">
-            {homeInstructors.map((a) => (
-              <a class="instr-card" role="listitem" href={a.id ? staffUrl(a.id) : instructorsUrl}>
-                <div class="instr-avatar">
-                  {a.image ? (
-                    <img src={a.image} alt={`${a.name}の写真`} loading="lazy" />
-                  ) : (
-                    <span class="instr-avatar-fb" aria-hidden="true">{a.name.trim().charAt(0)}</span>
+          <h2 class="section-title">最新のブログ</h2>
+          <p class="section-lead">Fortune Laboの占い師が綴る、学びと気づき</p>
+          <ul class="blog-grid">
+            {latestPosts.map((post) => (
+              <li class="blog-card">
+                <a class="blog-card-link" href={postUrl(post.slug)}>
+                  {post.cover && (
+                    <div class="blog-cover">
+                      <img src={post.cover} alt="" loading="lazy" />
+                    </div>
                   )}
-                </div>
-                <p class="instr-name">{a.name}</p>
-                {a.role && <p class="instr-role">{a.role}</p>}
-                {a.arts.length > 0 && <p class="instr-arts">{a.arts.slice(0, 3).join('・')}</p>}
-              </a>
+                  <div class="blog-body">
+                    <div class="blog-meta">
+                      <span>{fmtDate(post.publishDate)}</span>
+                      {post.authorName && <span class="blog-author">{post.authorName}</span>}
+                    </div>
+                    <h3 class="blog-title">{post.title}</h3>
+                    {post.excerpt && <p class="blog-excerpt">{post.excerpt}</p>}
+                  </div>
+                </a>
+              </li>
             ))}
-          </div>
-          <div class="instr-more">
-            <a class="btn btn-ghost" href={instructorsUrl}>講師一覧を見る →</a>
+          </ul>
+          <div class="blog-more">
+            <a class="btn btn-primary" href={blogUrl}>ブログをもっと見る →</a>
           </div>
         </div>
       </section>
@@ -310,36 +315,31 @@ const steps = [
     </div>
   </section>
 
-  <!-- Latest Blog -->
+  <!-- 講師紹介（横スクロール） -->
   {
-    latestPosts.length > 0 && (
+    homeInstructors.length > 0 && (
       <section class="section section-alt">
         <div class="container">
-          <h2 class="section-title">最新のブログ</h2>
-          <p class="section-lead">Fortune Laboの占い師が綴る、学びと気づき</p>
-          <ul class="blog-grid">
-            {latestPosts.map((post) => (
-              <li class="blog-card">
-                <a class="blog-card-link" href={postUrl(post.slug)}>
-                  {post.cover && (
-                    <div class="blog-cover">
-                      <img src={post.cover} alt="" loading="lazy" />
-                    </div>
+          <h2 class="section-title">講師紹介</h2>
+          <p class="section-lead">あなたの学びを支える、Fortune Labo の講師陣</p>
+          <div class="instr-scroll" role="list">
+            {homeInstructors.map((a) => (
+              <a class="instr-card" role="listitem" href={a.id ? staffUrl(a.id) : instructorsUrl}>
+                <div class="instr-avatar">
+                  {a.image ? (
+                    <img src={a.image} alt={`${a.name}の写真`} loading="lazy" />
+                  ) : (
+                    <span class="instr-avatar-fb" aria-hidden="true">{a.name.trim().charAt(0)}</span>
                   )}
-                  <div class="blog-body">
-                    <div class="blog-meta">
-                      <span>{fmtDate(post.publishDate)}</span>
-                      {post.authorName && <span class="blog-author">{post.authorName}</span>}
-                    </div>
-                    <h3 class="blog-title">{post.title}</h3>
-                    {post.excerpt && <p class="blog-excerpt">{post.excerpt}</p>}
-                  </div>
-                </a>
-              </li>
+                </div>
+                <p class="instr-name">{a.name}</p>
+                {a.role && <p class="instr-role">{a.role}</p>}
+                {a.arts.length > 0 && <p class="instr-arts">{a.arts.slice(0, 3).join('・')}</p>}
+              </a>
             ))}
-          </ul>
-          <div class="blog-more">
-            <a class="btn btn-primary" href={blogUrl}>ブログをもっと見る →</a>
+          </div>
+          <div class="instr-more">
+            <a class="btn btn-ghost" href={instructorsUrl}>講師一覧を見る →</a>
           </div>
         </div>
       </section>
