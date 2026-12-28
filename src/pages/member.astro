@@ -352,7 +352,7 @@ const artOptions = await getMemberArtOptions();
   async function refreshDash() {
     if (!creds) return;
     try {
-      const data = await postGas({ action: 'member_login', memberNo: creds.no, pin: creds.pin });
+      const data = await postGas({ action: 'member_login', memberNo: creds.no, pin: creds.pin, via: 'refresh' });
       if (data.status === 'ok') {
         try { sessionStorage.setItem('fl_member_v2', JSON.stringify(data)); } catch (e) {}
         renderDash(data);
@@ -474,7 +474,7 @@ const artOptions = await getMemberArtOptions();
       const res = await fetch(GAS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'member_login', memberNo, pin }),
+        body: JSON.stringify({ action: 'member_login', memberNo, pin, via: 'login' }),
       });
       const data = await res.json();
       if (data.status === 'ok') {

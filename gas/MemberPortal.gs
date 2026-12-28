@@ -401,7 +401,16 @@ function handleMemberUpdateArts(data) {
  */
 function handleMemberLogin(data) {
   const no = String(data.memberNo || '').trim();
-  const hit = mpFindMember_(no, data.pin);
+  // ログイン履歴（LoginLog.gs）。via = 'login'（ログインボタン）| 'refresh'（予約・出席後の再取得）| 'quiz'
+  const via = String(data.via || '');
+  let hit;
+  try {
+    hit = mpFindMember_(no, data.pin);
+  } catch (e) {
+    if (no) llRecord_(no, null, false, via);
+    throw e;
+  }
+  llRecord_(no, hit, true, via);
   const p = hit.properties;
   const multi = function (key) {
     return (p[key] && p[key].multi_select ? p[key].multi_select : []).map(function (o) { return o.name; });

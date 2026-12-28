@@ -91,7 +91,7 @@ const quizData = await getQuiz();
 
   async function loadScores() {
     try {
-      const d = await postGas({ action: 'member_login', memberNo: creds.no, pin: creds.pin });
+      const d = await postGas({ action: 'member_login', memberNo: creds.no, pin: creds.pin, via: 'quiz' });
       if (d.status !== 'ok') return;
       const scores = d.quizScores || [];
       if (!scores.length) { scoreBox.hidden = true; return; }
