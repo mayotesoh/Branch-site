@@ -93,6 +93,11 @@ function doPost(e) {
       return handleMemberUpdateArts(data); // MemberPortal.gs
     }
 
+    // (M2) 命式ツール（会員専用）: 在籍確認のうえ復号の鍵を返す
+    if (data && data.action === 'meishiki_key') {
+      return handleMeishikiKey(data); // MeishikiAccess.gs
+    }
+
     // (N) 管理ポータル（運営・講師）: ログイン＋直近イベント一覧
     if (data && data.action === 'admin_login') {
       return handleAdminLogin(data); // AdminPortal.gs

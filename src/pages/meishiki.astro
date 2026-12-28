@@ -1,0 +1,150 @@
+---
+// 命式ツール（会員専用）
+// サイトに置いているのは暗号化したツールだけ（tools/meishiki-encrypt.mjs が作る）。
+// 開くたびに GAS（meishiki_key）が会員番号・暗証番号・会員ステータスを確かめ、在籍中の会員にだけ鍵を返す。
+import Layout from '../layouts/Layout.astro';
+import { GAS_URL, LINE_URL } from '../consts';
+import meta from '../data/meishiki.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const toolUrl = `${base}/${meta.file}`;
+const memberUrl = `${base}/member`;
+---
+
+<Layout
+  title="命式ツール｜Fortune Labo"
+  description="Fortune Labo 会員専用の命式ツール。"
+>
+  <section class="section">
+    <div class="container narrow">
+      <h1 class="section-title">命式ツール</h1>
+      <p class="section-lead">
+        在籍中の会員の方が使えます。生年月日を1回入れると、算命学・四柱推命・九星気学・ホロスコープ・数秘術・姓名判断・タロットなどをタブで切り替えて見られます。
+      </p>
+
+      <div id="gate" class="panel">
+        <p class="gate-lead" id="gateLead">会員ページと同じ会員番号と暗証番号（4桁）を入れてください。</p>
+        <form id="f" class="gate-form" novalidate>
+          <label class="field">
+            <span class="field-label">会員番号</span>
+            <input id="memberNo" type="text" autocomplete="username" autocapitalize="characters" placeholder="例：BR-001" required />
+          </label>
+          <label class="field">
+            <span class="field-label">暗証番号（4桁）</span>
+            <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="••••" required />
+          </label>
+          <label class="keep"><input id="keep" type="checkbox" checked />この端末で覚える</label>
+          <button id="go" type="submit" class="btn btn-primary btn-block">ひらく</button>
+          <p id="msg" class="gate-msg" role="alert" aria-live="polite"></p>
+        </form>
+        <p class="gate-note">
+          入力した生年月日やお客様の情報は、この端末の中だけに保存され、どこにも送信されません。<br />
+          画面の隅にお名前が小さく入ります（印刷・鑑定書には出ません）。<br />
+          会員番号・暗証番号がわからない方は <a href={memberUrl}>会員ページ</a> の案内、または <a href={LINE_URL} target="_blank" rel="noopener noreferrer">公式LINE</a> からお問い合わせください。
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script define:vars={{ GAS_URL, toolUrl }} is:inline>
+  const KEEP = 'fl_meishiki_cred';
+  const form = document.getElementById('f');
+  const noEl = document.getElementById('memberNo');
+  const pinEl = document.getElementById('pin');
+  const keepEl = document.getElementById('keep');
+  const btn = document.getElementById('go');
+  const msg = document.getElementById('msg');
+
+  const store = {
+    get(s, k) { try { return JSON.parse(s.getItem(k) || 'null'); } catch (e) { return null; } },
+    set(s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(s, k) { try { s.removeItem(k); } catch (e) {} },
+  };
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+  // 暗号文は鍵の確認と並行して取りに行く（約3MB）
+  let binPromise = null;
+  const getBin = () => (binPromise ||= fetch(toolUrl).then((r) => {
+    if (!r.ok) throw new Error('bin');
+    return r.arrayBuffer();
+  }));
+
+  async function open(no, pin, keep) {
+    btn.disabled = true; btn.textContent = '確認しています…'; msg.textContent = '';
+    try {
+      const binP = getBin();
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'meishiki_key', memberNo: no, pin }),
+      });
+      const d = await res.json();
+      if (d.status !== 'ok') {
+        store.del(localStorage, KEEP);
+        throw Object.assign(new Error(d.message || 'ひらけませんでした。'), { shown: true });
+      }
+      // 会員ページ・クイズとログインを共有する
+      store.set(sessionStorage, 'fl_cred', { no, pin });
+      if (keep) store.set(localStorage, KEEP, { no, pin }); else store.del(localStorage, KEEP);
+
+      btn.textContent = 'ひらいています…';
+      const buf = new Uint8Array(await binP);
+      const key = await crypto.subtle.importKey('raw', b64(d.key), 'AES-GCM', false, ['decrypt']);
+      const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+      const html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      launch(html, d.name || '');
+    } catch (e) {
+      msg.textContent = e.shown ? e.message : '読み込みに失敗しました。通信の良いところで、もう一度お試しください。';
+      btn.disabled = false; btn.textContent = 'ひらく';
+    }
+  }
+
+  // ツールは画面全体を使うので、文書ごと差し替える。名前は画面の隅の小さな表示用
+  function launch(html, name) {
+    const nm = JSON.stringify(name).replace(/</g, '\\u003c');
+    const inj = '<script>window.__MEISHIKI_USER=' + nm + ';window.__MEISHIKI_FIRST="";'
+      + "document.addEventListener('DOMContentLoaded',function(){var n=window.__MEISHIKI_USER;if(!n)return;"
+      + "var s=document.createElement('style');s.textContent='#__owner{position:fixed;left:8px;bottom:6px;z-index:2147483000;font:11px/1.4 sans-serif;opacity:.45;pointer-events:none;color:inherit}@media print{#__owner{display:none}}';document.head.appendChild(s);"
+      + "var d=document.createElement('div');d.id='__owner';d.textContent='Fortune Labo '+n+' 様';document.body.appendChild(d);});<\/script>";
+    const out = html.replace(/<head>/i, '<head>' + inj);
+    document.open(); document.write(out); document.close();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const no = noEl.value.trim(), pin = pinEl.value.trim();
+    if (!no || !pin) { msg.textContent = '会員番号と暗証番号を入れてください。'; return; }
+    open(no, pin, keepEl.checked);
+  });
+
+  // 覚えているログイン（この端末）か、会員ページでのログイン（このタブ）があれば、そのまま開く
+  const saved = store.get(localStorage, KEEP) || store.get(sessionStorage, 'fl_cred');
+  if (saved && saved.no && saved.pin) {
+    noEl.value = saved.no;
+    open(saved.no, saved.pin, !!store.get(localStorage, KEEP) || keepEl.checked);
+  }
+</script>
+
+<style>
+  .narrow { max-width: 560px; }
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+  }
+  .gate-lead { color: var(--color-text-muted); line-height: 1.8; margin-bottom: 1.5rem; text-align: center; }
+  .gate-form { display: grid; gap: 1rem; }
+  .field { display: grid; gap: 0.35rem; }
+  .field-label { font-size: 0.85rem; font-weight: 700; color: var(--color-text); }
+  .field input {
+    font: inherit; font-size: 16px; padding: 0.8rem 1rem;
+    border: 1.5px solid var(--color-border); border-radius: 10px; background: #fff;
+  }
+  .field input:focus { outline: none; border-color: var(--color-primary); }
+  .keep { display: flex; gap: 0.4rem; align-items: center; justify-content: center; font-size: 0.85rem; color: var(--color-text-muted); }
+  .btn-block { width: 100%; }
+  .gate-msg { color: #d33; font-size: 0.9rem; min-height: 1.4em; text-align: center; margin: 0; }
+  .gate-note { font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.9; margin: 1.2rem 0 0; }
+</style>

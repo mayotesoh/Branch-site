@@ -27,7 +27,7 @@ const LL_HEADERS = ['日時', '会員番号', '氏名', '占い師名', '結果'
 const LL_TZ = 'Asia/Tokyo';
 const LL_WINDOW_DAYS = 30; // 「30日ログイン回数」の集計期間
 const LL_KEEP_DAYS = 400; // これより古い行はアーカイブへ
-const LL_VIA = { login: 'ログイン', refresh: '再読込', quiz: 'クイズ' };
+const LL_VIA = { login: 'ログイン', refresh: '再読込', quiz: 'クイズ', meishiki: '命式ツール' };
 const LL_OK = '成功';
 const LL_NG = '失敗';
 
