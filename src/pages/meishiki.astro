@@ -47,7 +47,7 @@ const memberUrl = `${base}/member`;
   </section>
 </Layout>
 
-<script define:vars={{ GAS_URL, toolUrl }} is:inline>
+<script define:vars={{ GAS_URL, toolUrl, memberUrl }} is:inline>
   const KEEP = 'fl_meishiki_cred';
   const form = document.getElementById('f');
   const noEl = document.getElementById('memberNo');
@@ -106,7 +106,11 @@ const memberUrl = `${base}/member`;
     const inj = '<script>window.__MEISHIKI_USER=' + nm + ';window.__MEISHIKI_FIRST="";'
       + "document.addEventListener('DOMContentLoaded',function(){var n=window.__MEISHIKI_USER;if(!n)return;"
       + "var s=document.createElement('style');s.textContent='#__owner{position:fixed;left:8px;bottom:6px;z-index:2147483000;font:11px/1.4 sans-serif;opacity:.45;pointer-events:none;color:inherit}@media print{#__owner{display:none}}';document.head.appendChild(s);"
-      + "var d=document.createElement('div');d.id='__owner';d.textContent='Fortune Labo '+n+' 様';document.body.appendChild(d);});<\/script>";
+      + "var d=document.createElement('div');d.id='__owner';d.textContent='Fortune Labo '+n+' 様';document.body.appendChild(d);});"
+      // 会員ページへ戻る帯（画面の一番上。下にはスマホ用のナビが固定で出るので上に置く）
+      + "document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');"
+      + "s.textContent='#__flback{display:flex;justify-content:flex-end;padding:6px 12px;font:13px/1.4 sans-serif;background:#21386b}#__flback a{color:#fff;text-decoration:none;opacity:.9}#__flback a:hover{opacity:1;text-decoration:underline}@media print{#__flback{display:none}}';"
+      + "document.head.appendChild(s);var b=document.createElement('div');b.id='__flback';var a=document.createElement('a');a.href=" + JSON.stringify(memberUrl) + ";a.textContent='← Fortune Labo 会員ページへ戻る';b.appendChild(a);document.body.insertBefore(b,document.body.firstChild);});<\/script>";
     const out = html.replace(/<head>/i, '<head>' + inj);
     document.open(); document.write(out); document.close();
   }
@@ -118,8 +122,13 @@ const memberUrl = `${base}/member`;
     open(no, pin, keepEl.checked);
   });
 
-  // 覚えているログイン（この端末）か、会員ページでのログイン（このタブ）があれば、そのまま開く
-  const saved = store.get(localStorage, KEEP) || store.get(sessionStorage, 'fl_cred');
+  // 会員ページから新しいタブで開いたときの引き継ぎ（1分以内のものだけ使って、すぐ消す）
+  let handoff = store.get(localStorage, 'fl_meishiki_handoff');
+  store.del(localStorage, 'fl_meishiki_handoff');
+  if (!handoff || !(Date.now() - handoff.t < 60000)) handoff = null;
+
+  // 覚えているログイン（この端末）か、会員ページでのログインがあれば、そのまま開く
+  const saved = store.get(localStorage, KEEP) || handoff || store.get(sessionStorage, 'fl_cred');
   if (saved && saved.no && saved.pin) {
     noEl.value = saved.no;
     open(saved.no, saved.pin, !!store.get(localStorage, KEEP) || keepEl.checked);

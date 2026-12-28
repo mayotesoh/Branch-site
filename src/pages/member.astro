@@ -309,7 +309,7 @@ const artOptions = await getMemberArtOptions();
         <span class="quiz-cta-sub">占術別・毎週チャレンジ／80%で合格 →</span>
       </a>
 
-      <a class="block meishiki-cta" href="${meishikiUrl}">
+      <a class="block meishiki-cta" id="meishikiCta" href="${meishikiUrl}" target="_blank" rel="noopener">
         <span>命式ツールをひらく</span>
         <span class="meishiki-cta-sub">算命学・四柱推命・九星気学・ホロスコープなどをタブで切り替え →</span>
       </a>
@@ -515,12 +515,23 @@ const artOptions = await getMemberArtOptions();
     login(no, pin);
   });
 
+  // 命式ツールは新しいタブで開く。新しいタブにはこのタブのログインが引き継がれないので、1分だけ有効な引き継ぎを置く
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#meishikiCta') || !creds) return;
+    try { localStorage.setItem('fl_meishiki_handoff', JSON.stringify({ no: creds.no, pin: creds.pin, t: Date.now() })); } catch (err) {}
+  });
+
   // セッション中は再ログイン不要
   try {
     const savedCred = sessionStorage.getItem('fl_cred');
     if (savedCred) creds = JSON.parse(savedCred);
     const saved = sessionStorage.getItem('fl_member_v2');
     if (saved) renderDash(JSON.parse(saved));
+    // 命式ツールの「会員ページへ戻る」で来たとき（ログイン情報だけある）は、そのままログインする
+    else if (creds && creds.no && creds.pin) {
+      noEl.value = creds.no;
+      login(creds.no, creds.pin);
+    }
   } catch (e) {}
 </script>
 

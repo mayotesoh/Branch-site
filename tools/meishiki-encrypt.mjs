@@ -44,7 +44,20 @@ if (!rotate && fs.existsSync(KEY_FILE)) {
   console.log('★ GAS のスクリプトプロパティ MEISHIKI_KEY に、このファイルの中身を貼ってください（貼るまでは開けません）');
 }
 
-const html = fs.readFileSync(SRC);
+// FL向けの手直し（元ファイルは直さない）
+// - 手相タブを外す（2026-12-29 本人依頼）。体験版と同じやり方で SYS_TEXT から tesou を消す
+const FL_EDITS = [
+  ['if (DEMO) delete SYS_TEXT.tesou;', 'delete SYS_TEXT.tesou;   // Fortune Labo 版は手相タブを出さない'],
+];
+let text = fs.readFileSync(SRC, 'utf8');
+for (const [a, b] of FL_EDITS) {
+  if (text.split(a).length !== 2) {
+    console.error('命式ツールの中身が変わったため、手直しの場所が見つかりません: ' + a);
+    process.exit(1);
+  }
+  text = text.replace(a, b);
+}
+const html = Buffer.from(text, 'utf8');
 const gz = zlib.gzipSync(html, { level: 9 });
 const iv = crypto.randomBytes(12);
 const c = crypto.createCipheriv('aes-256-gcm', key, iv);
