@@ -44,6 +44,10 @@
 - 命式ツールを更新したら：命式ツール側で `tools/build_single.py` → ここで `node tools/meishiki-encrypt.mjs` → コミット・push。鍵が漏れたら `--rotate` して `MEISHIKI_KEY` も差し替える
 - 限界：一度開いた人がブラウザから中身を保存すれば、その写しは止められない（画面の隅に名前が入る）
 - ログイン履歴（LoginLog）には経路「命式ツール」で残る
+- FL版の手直し（手相タブを外す・保存の説明文）は `tools/meishiki-encrypt.mjs` の `FL_EDITS` で暗号化のときに入れる。命式ツールの元ファイルは直さない
+- **基本情報のクラウド保存（2026-12-29）**：ツールの「基本情報を保存」の一覧（localStorage `meishiki.profiles`）を、会員ごとに GAS の持ち主のドライブ（フォルダ「Fortune Labo 命式ツール 保存データ」、`会員番号.json`、フォルダIDはスクリプトプロパティ `MEISHIKI_DATA_FOLDER`）に置く。開くとき `meishiki_key` が一緒に返し、保存・削除のたびに `meishiki_profiles_save` で送る（ページ側が localStorage の書き込みを見張る）
+  - 端末で初めて同期するときだけ端末の分と合流。以後はクラウドが正。別の会員が使った端末では混ぜない（`fl_meishiki_owner`）
+  - 2台で同時に開いていると、片方で消したものがもう片方の保存で戻ることがある（名前で重ねるため）
 
 ## 注意
 - Notion 由来のブログ本文・用語・クイズは「中の人の文章」。文体改変の対象は**サイトのコード(.astro)**に限る（本文を直す場合は別途相談）

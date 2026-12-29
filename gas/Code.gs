@@ -97,6 +97,9 @@ function doPost(e) {
     if (data && data.action === 'meishiki_key') {
       return handleMeishikiKey(data); // MeishikiAccess.gs
     }
+    if (data && data.action === 'meishiki_profiles_save') {
+      return handleMeishikiProfilesSave(data); // MeishikiAccess.gs（基本情報をドライブに保存）
+    }
 
     // (N) 管理ポータル（運営・講師）: ログイン＋直近イベント一覧
     if (data && data.action === 'admin_login') {

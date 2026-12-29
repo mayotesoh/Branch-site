@@ -38,7 +38,7 @@ const memberUrl = `${base}/member`;
           <p id="msg" class="gate-msg" role="alert" aria-live="polite"></p>
         </form>
         <p class="gate-note">
-          入力した生年月日やお客様の情報は、この端末の中だけに保存され、どこにも送信されません。<br />
+          「基本情報を保存」で保存したお客様の情報は、会員ごとに Fortune Labo の保存場所に置かれ、同じ会員番号でひらけばほかの端末からも読み込めます（見られるのはご本人と運営だけです）。それ以外の入力内容は送信されません。<br />
           画面の隅にお名前が小さく入ります（印刷・鑑定書には出ません）。<br />
           会員番号・暗証番号がわからない方は <a href={memberUrl}>会員ページ</a> の案内、または <a href={LINE_URL} target="_blank" rel="noopener noreferrer">公式LINE</a> からお問い合わせください。
         </p>
@@ -93,17 +93,87 @@ const memberUrl = `${base}/member`;
       const key = await crypto.subtle.importKey('raw', b64(d.key), 'AES-GCM', false, ['decrypt']);
       const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
       const html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-      launch(html, d.name || '');
+      const sync = prepProfiles(d, no, pin);
+      launch(html, d.name || '', sync);
     } catch (e) {
       msg.textContent = e.shown ? e.message : '読み込みに失敗しました。通信の良いところで、もう一度お試しください。';
       btn.disabled = false; btn.textContent = 'ひらく';
     }
   }
 
+  // ---- 基本情報の同期（ツールは localStorage の meishiki.profiles に一覧を置く） ----
+  // この端末で初めて同期するとき：端末にある分とクラウドの分を名前で重ね、重ねた結果をクラウドに送る
+  // 2回目から：クラウドの内容をそのまま使う（ほかの端末での削除も反映される）
+  // ほかの会員がこの端末で使っていたとき：その人の分は混ぜず、クラウドの内容に入れ替える
+  const PK = 'meishiki.profiles', OWNER = 'fl_meishiki_owner';
+  function mergeProfiles(a, b) {
+    const by = {};
+    a.concat(b).forEach((p) => {
+      if (!p || typeof p.name !== 'string') return;
+      const cur = by[p.name];
+      if (!cur || (+p.saved || 0) > (+cur.saved || 0)) by[p.name] = p;
+    });
+    return Object.values(by).sort((x, y) => (+y.saved || 0) - (+x.saved || 0)).slice(0, 300);
+  }
+  function prepProfiles(d, no, pin) {
+    const me = String(d.memberNo || no);
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem(PK) || '[]'); } catch (e) {}
+    if (!Array.isArray(local)) local = [];
+    const server = Array.isArray(d.profiles) ? d.profiles : null;
+    let owner = null;
+    try { owner = localStorage.getItem(OWNER); } catch (e) {}
+    let list, upload = false;
+    if (owner === me) {
+      list = server || local;
+      upload = !server && local.length > 0;
+    } else if (!owner) {
+      list = mergeProfiles(server || [], local);
+      upload = JSON.stringify(list) !== JSON.stringify(server || []);
+    } else {
+      list = server || [];
+    }
+    try { localStorage.setItem(PK, JSON.stringify(list)); localStorage.setItem(OWNER, me); } catch (e) {}
+    return { url: GAS_URL, no, pin, baseAt: d.profilesAt || 0, upload };
+  }
+
+  // ツール側で保存・削除されたら（localStorage への書き込みを見張って）クラウドに送る。ツールの中で動くスクリプト
+  const SYNC_JS = function () {
+    var S = window.__FL_SYNC; if (!S) return;
+    var K = 'meishiki.profiles', orig = Storage.prototype.setItem, timer = null;
+    function note(t) {
+      var d = document.createElement('div'); d.className = 'savedmsg'; d.setAttribute('role', 'status'); d.textContent = t;
+      (document.body || document.documentElement).appendChild(d); setTimeout(function () { d.remove(); }, 5000);
+    }
+    function flush() {
+      timer = null;
+      var v; try { v = JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { v = []; }
+      var body = JSON.stringify({ action: 'meishiki_profiles_save', memberNo: S.no, pin: S.pin, profiles: v, baseAt: S.baseAt });
+      fetch(S.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, keepalive: body.length < 60000 })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.status !== 'ok') throw new Error(d.message || '');
+          S.baseAt = d.updatedAt;
+          // ほかの端末の保存と重ねたときは、重ねた結果をこの端末にも入れる（見張りには引っかけない）
+          if (d.merged && d.profiles) orig.call(localStorage, K, JSON.stringify(d.profiles));
+        })
+        .catch(function (e) { note((e && e.message) || '基本情報をクラウドに保存できませんでした。通信を確かめて、もう一度保存してください。'); });
+    }
+    Storage.prototype.setItem = function (k, v) {
+      orig.call(this, k, v);
+      if (this === localStorage && k === K) { clearTimeout(timer); timer = setTimeout(flush, 800); }
+    };
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden' && timer) { clearTimeout(timer); flush(); }
+    });
+    if (S.upload) setTimeout(flush, 1500);
+  }.toString();
+
   // ツールは画面全体を使うので、文書ごと差し替える。名前は画面の隅の小さな表示用
-  function launch(html, name) {
+  function launch(html, name, sync) {
     const nm = JSON.stringify(name).replace(/</g, '\\u003c');
-    const inj = '<script>window.__MEISHIKI_USER=' + nm + ';window.__MEISHIKI_FIRST="";'
+    const inj = '<script>window.__FL_SYNC=' + JSON.stringify(sync).replace(/</g, '\\u003c') + ';(' + SYNC_JS + ')();<\/script>'
+      + '<script>window.__MEISHIKI_USER=' + nm + ';window.__MEISHIKI_FIRST="";'
       + "document.addEventListener('DOMContentLoaded',function(){var n=window.__MEISHIKI_USER;if(!n)return;"
       + "var s=document.createElement('style');s.textContent='#__owner{position:fixed;left:8px;bottom:6px;z-index:2147483000;font:11px/1.4 sans-serif;opacity:.45;pointer-events:none;color:inherit}@media print{#__owner{display:none}}';document.head.appendChild(s);"
       + "var d=document.createElement('div');d.id='__owner';d.textContent='Fortune Labo '+n+' 様';document.body.appendChild(d);});"
